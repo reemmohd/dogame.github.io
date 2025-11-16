@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>لعبة البطاقات</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- خط المراعي -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      /* غيّري لون الخلفية من هنا */
+      --bg-color: #1C355E;
+      --card-bg: #ffffff;
+      --accent-color: #00B5E2;
+      --accent-soft: #e1e6ff;
+      --text-color: #111827;
+      --border-color: #d1d5db;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Almarai", system-ui, -apple-system, BlinkMacSystemFont,
+        -webkit-system-font, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      position: relative; /* عشان نثبت الشعار في أعلى الصفحة */
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .card-shell {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 18px 18px 20px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.15);
+    }
+
+    /* الشعار في أعلى زاوية الصفحة */
+.logo-fixed {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  /* لا نحدد width أو height حتى تُعرض بحجمها الحقيقي */
+  border-radius: 18px;
+  object-fit: contain;
+  z-index: 2000;
+}
+
+    /* الهيدر داخل القسم الكبير */
+    .header {
+      display: flex;
+      justify-content: flex-end; /* دفع النص لليمين */
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+.title-block {
+  text-align: right;   /* النص يبدأ من اليمين */
+  direction: rtl;      /* اتجاه الكتابة من اليمين لليسار */
+  width: 100%;         /* يأخذ عرض السطر بالكامل */
+  margin-right: 0;
+  margin-left: auto;   /* يدفع البلوك إلى جهة اليمين داخل الهيدر */
+}
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .title-block p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    /* تخطيط المحتوى */
+    .layout {
+      display: grid;
+      grid-template-columns: 2.1fr 1.3fr;
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* الأقسام */
+    .sections-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .sections-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-card {
+      background: #f9fafb;
+      border-radius: 18px;
+      padding: 10px 10px 12px;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .section-subtitle {
+      font-size: 0.78rem;
+      opacity: 0.7;
+    }
+
+    .drop-zone {
+      margin-top: 4px;
+      min-height: 80px;
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px dashed #cbd5f5;
+      background: #fefefe;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: background 0.15s ease-out, border-color 0.15s ease-out;
+    }
+
+    .drop-zone.highlight {
+      background: #eef2ff;
+      border-color: var(--accent-color);
+    }
+
+    /* منطقة البطاقات */
+    .bank-card {
+      background: #f9fafb;
+      border-radius: 18px;
+      padding: 10px 10px 14px;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .bank-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bank-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .bank-subtitle {
+      font-size: 0.78rem;
+      opacity: 0.7;
+    }
+
+    .cards-bank {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-content: flex-start;
+      min-height: 80px;
+    }
+
+    /* البطاقات */
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+      cursor: grab;
+      touch-action: none;
+      max-width: 100%;
+      transition: background 0.15s ease-out, border-color 0.15s ease-out,
+        color 0.15s ease-out;
+    }
+
+    .card.dragging {
+      opacity: 0.92;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+      cursor: grabbing;
+    }
+
+    /* تلوين النتائج */
+    .card-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .card-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    /* الأزرار والنتيجة */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      justify-content: flex-start;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease-out, box-shadow 0.1s ease-out,
+        background 0.15s ease-out;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent-color);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--accent-color);
+      border: 1px solid #d1ddff;
+    }
+
+    .result-text {
+      font-size: 0.9rem;
+      margin-right: auto;
+      text-align: left;
+      direction: rtl;
+    }
+
+    .result-text strong {
+      font-weight: 700;
+    }
+
+    .result-pass {
+      color: #16a34a;
+    }
+
+    .result-fail {
+      color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+  <!-- الشعار في أعلى زاوية الصفحة -->
+  <img
+    src="logo-white.png"
+    alt="الشعار"
+    class="logo-fixed"
+    onerror="this.style.display='none'"
+  />
+
+  <div class="page">
+    <div class="card-shell">
+      <!-- الهيدر مع العنوان (نص فقط) -->
+      <header class="header">
+        <div class="title-block">
+          <h1>صنف مصطلحات البيانات</h1>
+          <p> اختبر نفسك واسحب البطاقات الصحيحة تحت كل قسم خاص بها.</p>
+        </div>
+      </header>
+
+      <div class="layout">
+        <!-- الأقسام الأربعة -->
+        <div class="sections-grid" id="sections-container">
+          <!-- يتم توليد الأقسام بالـ JavaScript -->
+        </div>
+
+        <!-- بنك البطاقات والنتيجة -->
+        <aside class="bank-card">
+          <div class="bank-header">
+            <div>
+              <div class="bank-title">البطاقات المتاحة</div>
+              <div class="bank-subtitle">اسحب البطاقات إلى الأقسام التي تنتمي لها</div>
+            </div>
+          </div>
+
+          <div id="card-bank" class="cards-bank" data-drop-zone="true">
+            <!-- يتم توليد البطاقات بالـ JavaScript -->
+          </div>
+
+          <div class="controls">
+            <button id="check-btn" class="btn btn-primary">
+              التحقق من النتيجة
+            </button>
+            <button id="reset-btn" class="btn btn-ghost">
+              إعادة ترتيب البطاقات
+            </button>
+            <div id="result-label" class="result-text"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ======================
+    // البيانات القابلة للتعديل
+    // ======================
+
+    // الأقسام (٤ أقسام)
+    const sections = [
+      { id: "sec1", title: "جودة البيانات", subtitle: "اختر إجابتين صحيحتين" },
+      { id: "sec2", title: "تصنيف البيانات", subtitle: "اختر إجابتين صحيحتين" },
+      { id: "sec3", title: "حوكمة البيانات", subtitle: "اختر إجابتين صحيحتين" },
+      { id: "sec4", title: "تحليل البيانات", subtitle: "اختر إجابتين صحيحتين" },
+    ];
+
+    // البطاقات (١٢ بطاقة) – مثــال فقط، غيّري النصوص كما تريدين
+    const cardsData = [
+      // القسم الأول
+      { id: "c1", text: "الاكتمال", sectionId: "sec1", isCorrect: true },
+      { id: "c2", text: "الدقة", sectionId: "sec1", isCorrect: true },
+      { id: "c3", text: "النقص", sectionId: "sec1", isCorrect: false },
+
+      // القسم الثاني
+      { id: "c4", text: "مقيد", sectionId: "sec2", isCorrect: true },
+      { id: "c5", text: "عام", sectionId: "sec2", isCorrect: true },
+      { id: "c6", text: "متوفر", sectionId: "sec2", isCorrect: false },
+
+      // القسم الثالث
+      { id: "c7", text: "إتلاف البيانات", sectionId: "sec3", isCorrect: true },
+      { id: "c8", text: "ملكية البيانات", sectionId: "sec3", isCorrect: true },
+      { id: "c9", text: "اتفاقيات البيانات", sectionId: "sec3", isCorrect: false },
+
+      // القسم الرابع
+      { id: "c10", text: "تقارير تشخيصية", sectionId: "sec4", isCorrect: true },
+      { id: "c11", text: "تقارير تنبؤية", sectionId: "sec4", isCorrect: true },
+      { id: "c12", text: "بناء التطبيقات", sectionId: "sec4", isCorrect: false },
+    ];
+
+    // أقصى عدد بطاقات في كل قسم
+    const MAX_CARDS_PER_SECTION = 2;
+
+    // الحد الأدنى للنجاح: ٦ من ٨
+    const PASS_SCORE = 6;
+
+    // ======================
+    // المتغيرات الداخلية
+    // ======================
+    const sectionsContainer = document.getElementById("sections-container");
+    const cardBank = document.getElementById("card-bank");
+    const checkBtn = document.getElementById("check-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const resultLabel = document.getElementById("result-label");
+
+    const cardsMap = new Map();
+    cardsData.forEach((c) => cardsMap.set(c.id, c));
+
+    let dragItem = null;
+    let dragData = null;
+
+    // ======================
+    // إنشاء الأقسام والبطاقات
+    // ======================
+
+
+    function shuffleArray(arr) {
+  const array = arr.slice(); // لا نلمس الأصلية
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+    function createSections() {
+      sectionsContainer.innerHTML = "";
+      sections.forEach((sec) => {
+        const card = document.createElement("div");
+        card.className = "section-card";
+        card.dataset.sectionId = sec.id;
+
+        const header = document.createElement("div");
+        header.className = "section-header";
+
+        const title = document.createElement("div");
+        title.className = "section-title";
+        title.textContent = sec.title;
+
+        const subtitle = document.createElement("div");
+        subtitle.className = "section-subtitle";
+        subtitle.textContent = sec.subtitle || "";
+
+        header.appendChild(title);
+        header.appendChild(subtitle);
+
+        const dropZone = document.createElement("div");
+        dropZone.className = "drop-zone";
+        dropZone.dataset.dropZone = "true";
+        dropZone.dataset.sectionId = sec.id;
+        dropZone.dataset.maxCards = String(MAX_CARDS_PER_SECTION);
+
+        card.appendChild(header);
+        card.appendChild(dropZone);
+        sectionsContainer.appendChild(card);
+      });
+    }
+
+function createCardsInBank() {
+  cardBank.innerHTML = "";
+
+  // ترتيب عشوائي جديد في كل مرة
+  const shuffledCards = shuffleArray(cardsData);
+
+  shuffledCards.forEach((cardInfo) => {
+    const cardEl = document.createElement("div");
+    cardEl.className = "card";
+    cardEl.textContent = cardInfo.text;
+    cardEl.dataset.cardId = cardInfo.id;
+
+    // تفعيل السحب
+    cardEl.addEventListener("pointerdown", onPointerDown);
+
+    cardBank.appendChild(cardEl);
+  });
+}
+
+
+    // ======================
+    // السحب والإفلات (يدعم اللمس)
+    // ======================
+    function onPointerDown(e) {
+      const card = e.currentTarget;
+      e.preventDefault();
+
+      dragItem = card;
+      const rect = card.getBoundingClientRect();
+      dragData = {
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+        initialParent: card.parentElement,
+        pointerId: e.pointerId,
+      };
+
+      card.classList.add("dragging");
+      card.style.position = "fixed";
+      card.style.zIndex = "1000";
+      card.style.width = rect.width + "px";
+      moveAt(e.clientX, e.clientY);
+
+      card.setPointerCapture(e.pointerId);
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+    }
+
+    function moveAt(clientX, clientY) {
+      if (!dragItem || !dragData) return;
+      const x = clientX - dragData.offsetX;
+      const y = clientY - dragData.offsetY;
+      dragItem.style.left = x + "px";
+      dragItem.style.top = y + "px";
+
+      highlightDropZones(clientX, clientY);
+    }
+
+    function onPointerMove(e) {
+      if (!dragItem) return;
+      moveAt(e.clientX, e.clientY);
+    }
+
+    function onPointerUp(e) {
+      if (!dragItem || !dragData) return;
+
+      const dropTarget = findDropZone(e.clientX, e.clientY);
+      let finalContainer = dragData.initialParent;
+
+      if (dropTarget) {
+        const isSection = dropTarget.dataset.sectionId;
+        if (isSection && dropTarget.dataset.maxCards) {
+          const max = parseInt(dropTarget.dataset.maxCards, 10);
+          const currentCards = dropTarget.querySelectorAll(".card").length;
+          if (currentCards < max) {
+            finalContainer = dropTarget;
+          } else {
+            finalContainer = cardBank;
+          }
+        } else {
+          finalContainer = dropTarget;
+        }
+      }
+
+      clearDropHighlights();
+
+      dragItem.classList.remove("dragging");
+      dragItem.style.position = "";
+      dragItem.style.left = "";
+      dragItem.style.top = "";
+      dragItem.style.zIndex = "";
+      dragItem.style.width = "";
+
+      finalContainer.appendChild(dragItem);
+
+      dragItem.releasePointerCapture(dragData.pointerId);
+      dragItem = null;
+      dragData = null;
+
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+    }
+
+    function findDropZone(x, y) {
+      const allZones = document.querySelectorAll("[data-drop-zone]");
+      let target = null;
+      allZones.forEach((zone) => {
+        const rect = zone.getBoundingClientRect();
+        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+          target = zone;
+        }
+      });
+      return target;
+    }
+
+    function highlightDropZones(x, y) {
+      const allZones = document.querySelectorAll(".drop-zone");
+      allZones.forEach((zone) => {
+        const rect = zone.getBoundingClientRect();
+        const inside =
+          x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+        zone.classList.toggle("highlight", inside);
+      });
+    }
+
+    function clearDropHighlights() {
+      const allZones = document.querySelectorAll(".drop-zone");
+      allZones.forEach((zone) => zone.classList.remove("highlight"));
+    }
+
+    // ======================
+    // التحقق من النتيجة + تلوين البطاقات
+    // ======================
+    function checkResult() {
+      const correctCards = cardsData.filter((c) => c.isCorrect);
+      const totalCorrectPossible = correctCards.length; // ٨ في هذا المثال
+
+      let score = 0;
+
+      // إزالة الألوان السابقة
+      document.querySelectorAll(".card").forEach((el) => {
+        el.classList.remove("card-correct", "card-wrong");
+      });
+
+      cardsData.forEach((cardInfo) => {
+        const cardEl = document.querySelector(`[data-card-id="${cardInfo.id}"]`);
+        if (!cardEl) return;
+
+        const parentSection = cardEl.closest("[data-section-id]");
+        const sectionId = parentSection?.dataset.sectionId || null;
+
+        if (!sectionId) {
+          return; // البطاقة ما زالت في البنك
+        }
+
+        if (cardInfo.isCorrect && sectionId === cardInfo.sectionId) {
+          score++;
+          cardEl.classList.add("card-correct");
+        } else if (cardInfo.isCorrect && sectionId !== cardInfo.sectionId) {
+          cardEl.classList.add("card-wrong");
+        } else if (!cardInfo.isCorrect) {
+          cardEl.classList.add("card-wrong");
+        }
+      });
+
+      const passed = score >= PASS_SCORE;
+
+      resultLabel.innerHTML = `
+        <span class="${passed ? "result-pass" : "result-fail"}">
+          <strong>النتيجة:</strong> ${score} من ${totalCorrectPossible}
+          ${
+            passed
+              ? "✓ أحسنت! حصلت على درجة النجاح (٦ من ٨ أو أكثر)."
+              : "✗ أقل من ٦ من ٨. قم بإعادة ترتيب البطاقات وحاول مرة أخرى."
+          }
+        </span>
+      `;
+    }
+
+function resetGame() {
+  // مسح النص الخاص بالنتيجة
+  resultLabel.textContent = "";
+
+  // إزالة جميع البطاقات الحالية من الصفحة (من البنك ومن الأقسام)
+  document.querySelectorAll(".card").forEach((el) => el.remove());
+
+  // إنشاء بطاقات جديدة في البنك بترتيب عشوائي
+  createCardsInBank();
+}
+
+    // ======================
+    // البداية
+    // ======================
+    createSections();
+    createCardsInBank();
+
+    checkBtn.addEventListener("click", checkResult);
+    resetBtn.addEventListener("click", resetGame);
+  </script>
+</body>
+</html>
